@@ -26,9 +26,9 @@ create policy "manage own blocks" on public.blocks for all to authenticated usin
 create policy "members read conversations" on public.conversations for select to authenticated using(public.is_conversation_member(id));
 create policy "authenticated create conversation" on public.conversations for insert to authenticated with check(created_by=auth.uid());
 create policy "members read membership" on public.conversation_members for select to authenticated using(public.is_conversation_member(conversation_id));
-create policy "creator adds self membership" on public.conversation_members for insert to authenticated with check(user_id=auth.uid() or exists(select 1 from public.conversations c where c.id=conversation_id and c.created_by=auth.uid()));
+create policy "conversation creator adds members" on public.conversation_members for insert to authenticated with check(exists(select 1 from public.conversations c where c.id=conversation_id and c.created_by=auth.uid()));
 create policy "members read messages" on public.messages for select to authenticated using(public.is_conversation_member(conversation_id));
-create policy "members send as self" on public.messages for insert to authenticated with check(sender_id=auth.uid() and public.is_conversation_member(conversation_id) and not exists(select 1 from public.blocks b join public.conversation_members cm on cm.user_id=b.blocked_id where b.blocker_id=cm.user_id and cm.conversation_id=conversation_id));
+create policy "members send as self" on public.messages for insert to authenticated with check(sender_id=auth.uid() and public.is_conversation_member(conversation_id) and not exists(select 1 from public.blocks b join public.conversation_members cm on cm.conversation_id=conversation_id and cm.user_id <> auth.uid() where (b.blocker_id=auth.uid() and b.blocked_id=cm.user_id) or (b.blocked_id=auth.uid() and b.blocker_id=cm.user_id)));
 create policy "authors edit own messages" on public.messages for update to authenticated using(sender_id=auth.uid()) with check(sender_id=auth.uid());
 create policy "users manage own read receipts" on public.message_reads for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 create policy "users read own notifications" on public.notifications for select to authenticated using(user_id=auth.uid());
