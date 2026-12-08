@@ -19,15 +19,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set the following in `.env.local` (use your Supabase project's Project URL and anon/public key):
+Set these variables in `.env.local` using your Supabase Project URL and publishable (or legacy anon/public) key:
+
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_PUBLIC_KEY
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
-Restart Vite after editing environment variables. Never use the Supabase service_role key in a browser variable.
+
+The client also accepts the legacy `VITE_SUPABASE_ANON_KEY` variable as a fallback. Restart Vite after editing environment variables.
+
+**Framework note:** CHAT is React + Vite, not Next.js. Therefore it does not use `page.tsx`, Next.js `cookies()`, or Next.js middleware. Vite uses `VITE_*` variable names, not `NEXT_PUBLIC_*`. The existing `@supabase/supabase-js` browser client already persists sessions and automatically refreshes tokens. The `@supabase/ssr` package and server/middleware helpers from the supplied guide are only needed if the project is migrated to a supported SSR framework such as Next.js.
+
+Never use the Supabase `service_role` key in a browser variable or commit real credentials to Git.
 
 ## Connect your existing Supabase project
-1. Open your Supabase project → Project Settings → API. Copy the Project URL and anon/public key into `.env.local`.
+1. Open Supabase → Project Settings → API. Copy the Project URL and publishable key (or anon/public key) into your local `.env.local` using the Vite variable names above.
 2. Open SQL Editor and run `supabase/migrations/0001_chat_schema.sql`.
 3. Run `supabase/migrations/0002_auth_and_direct_messages.sql`.
 4. Run `supabase/migrations/0003_realtime_messages.sql`.
@@ -35,6 +41,13 @@ Restart Vite after editing environment variables. Never use the Supabase service
 6. In Authentication → Providers, enable Email. Decide whether to require email confirmation.
 7. Deploy the AI function when ready: `supabase functions deploy chat`.
 8. Set the provider secret only on Supabase: `supabase secrets set OPENAI_API_KEY=your_key`.
+
+## Optional Supabase Agent Skills
+These are instructions for compatible AI coding tools, not runtime dependencies for CHAT. From the project folder, you can optionally run:
+
+```bash
+npx skills add supabase/agent-skills
+```
 
 ## Security
 - RLS is enabled on the app's user data tables. Review policies and test with separate user accounts before production.
