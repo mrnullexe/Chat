@@ -2,15 +2,14 @@
 
 A dark-first AI + social messaging workspace built with React, TypeScript, Vite and Supabase.
 
-## Current build
-- Responsive CHAT AI workspace with conversation UI and secure Edge Function integration hook.
-- Messaging interface with local demo conversations and composer interactions.
-- Friends and Discover entry screens.
-- Light/dark theme toggle.
-- Supabase client bootstrap and initial PostgreSQL schema with Row Level Security.
-- Secure OpenAI proxy Edge Function scaffold; provider keys stay server-side.
-
-> The repository starts in demo mode. The interface is real, but authentication, persisted user-to-user messaging, realtime presence, file uploads and production AI require the Supabase setup below. Demo messages are local UI state and are not delivered to another person.
+## Implemented
+- Responsive CHAT AI workspace and messenger UI.
+- Sign up, sign in, sign out through Supabase Auth (when configured), and password reset.
+- Automatic profile creation from Supabase Auth signup metadata.
+- PostgreSQL schema and initial Row Level Security policies.
+- Secure direct-conversation creation RPC with block checks.
+- Secure OpenAI Edge Function starter; provider keys remain server-side.
+- Demo mode when Supabase environment variables are absent.
 
 ## Run locally
 ```bash
@@ -19,30 +18,37 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` to connect a Supabase project. Never put service-role or AI provider keys in Vite variables.
+Set the following in `.env.local` (use your Supabase project's Project URL and anon/public key):
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_PUBLIC_KEY
+```
+Restart Vite after editing environment variables. Never use the Supabase service_role key in a browser variable.
 
-## Supabase setup
-1. Create a Supabase project.
-2. Apply `supabase/migrations/0001_chat_schema.sql` using Supabase CLI or SQL Editor.
-3. Set frontend URL and anon key in your local environment and hosting provider.
-4. Deploy the Edge Function: `supabase functions deploy chat`.
-5. Set the secret: `supabase secrets set OPENAI_API_KEY=your_key`.
-6. Enable Supabase Auth providers and configure redirect URLs.
+## Connect your existing Supabase project
+1. Open your Supabase project → Project Settings → API. Copy the Project URL and anon/public key into `.env.local`.
+2. Open SQL Editor and run `supabase/migrations/0001_chat_schema.sql`.
+3. Run `supabase/migrations/0002_auth_and_direct_messages.sql`.
+4. In Authentication → URL Configuration, set your local Site URL to `http://localhost:5173` and add your deployed app URL to Redirect URLs.
+5. In Authentication → Providers, enable Email. Decide whether to require email confirmation.
+6. Deploy the AI function when ready: `supabase functions deploy chat`.
+7. Set the provider secret only on Supabase: `supabase secrets set OPENAI_API_KEY=your_key`.
 
-## Security notes
-- RLS is enabled for user data tables. Review and test all policies before launch.
-- Assign admin roles only through trusted server-side tooling.
-- Do not expose service-role or AI provider secrets in client code.
-- Realtime channels, upload buckets, rate limits, moderation, and full friend/conversation workflows still need implementation and security testing before production.
+## Security
+- RLS is enabled on the app's user data tables. Review policies and test with separate user accounts before production.
+- Admin roles must be assigned through trusted server-side tooling only.
+- Never expose service-role or AI provider secrets in Vite variables or Git.
+- The current messaging screen still uses local demo conversations. Database-backed inbox, message persistence, realtime presence, file uploads, and full friend flows are the next implementation stage.
+- Do not advertise end-to-end encryption until a reviewed E2E protocol is actually implemented.
 
-## Build
+## Commands
 ```bash
 npm run typecheck
 npm run build
 ```
 
 ## Roadmap
-1. Supabase Auth, profile creation and protected routes.
-2. Persisted direct/group conversations, friend requests and Realtime messaging/presence.
-3. AI provider/model selector, streaming, usage accounting and file/image analysis.
-4. Notifications, moderation, admin tooling and production QA.
+1. Complete persisted direct/group messaging and realtime presence/read receipts.
+2. Friend requests, discovery, blocking and notifications.
+3. AI provider/model selection, streaming responses and usage accounting.
+4. File/image analysis, moderation, admin tooling and production QA.
