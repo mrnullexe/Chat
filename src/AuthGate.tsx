@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { supabase,backendReady } from './lib/supabase';
 import { ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
 
@@ -14,8 +14,7 @@ export default function AuthGate({children}:{children:React.ReactNode}){
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [error,setError]=useState('');
- import('./lib/supabase').then(()=>{});
- useState(()=>{ if(!supabase){setReady(true);return;} supabase.auth.getSession().then(({data})=>{setSession(data.session);setReady(true)}); const {data}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setReady(true)}); return ()=>data.subscription.unsubscribe(); });
+ useEffect(()=>{ if(!supabase){setReady(true);return;} let alive=true; supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setReady(true)}}); const {data}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setReady(true)}); return ()=>{alive=false;data.subscription.unsubscribe()}; },[]);
  async function submit(e:React.FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setError('');setMessage('');try{
   if(mode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username:username.trim().toLowerCase(),display_name:displayName.trim()||username.trim()}}});if(error)throw error;if(data.session){setSession(data.session);setMessage('Account created. Welcome to CHAT.')}else setMessage('Check your email to confirm your account, then sign in.');}
   else if(mode==='login'){const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;setSession(data.session);}
