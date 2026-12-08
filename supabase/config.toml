@@ -1,0 +1,3 @@
+project_id = "chat-platform"
+[functions.chat]
+verify_jwt = true
