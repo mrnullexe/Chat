@@ -10,6 +10,7 @@ A dark-first AI + social messaging workspace built with React, TypeScript, Vite 
 - Secure direct-conversation creation RPC with block checks.
 - Secure OpenAI Edge Function starter; provider keys remain server-side.
 - Demo mode when Supabase environment variables are absent.
+- Supabase-backed inbox, user lookup, direct conversation creation, persisted messages and Realtime message subscriptions.
 
 ## Run locally
 ```bash
@@ -29,16 +30,17 @@ Restart Vite after editing environment variables. Never use the Supabase service
 1. Open your Supabase project → Project Settings → API. Copy the Project URL and anon/public key into `.env.local`.
 2. Open SQL Editor and run `supabase/migrations/0001_chat_schema.sql`.
 3. Run `supabase/migrations/0002_auth_and_direct_messages.sql`.
-4. In Authentication → URL Configuration, set your local Site URL to `http://localhost:5173` and add your deployed app URL to Redirect URLs.
-5. In Authentication → Providers, enable Email. Decide whether to require email confirmation.
-6. Deploy the AI function when ready: `supabase functions deploy chat`.
-7. Set the provider secret only on Supabase: `supabase secrets set OPENAI_API_KEY=your_key`.
+4. Run `supabase/migrations/0003_realtime_messages.sql`.
+5. In Authentication → URL Configuration, set your local Site URL to `http://localhost:5173` and add your deployed app URL to Redirect URLs.
+6. In Authentication → Providers, enable Email. Decide whether to require email confirmation.
+7. Deploy the AI function when ready: `supabase functions deploy chat`.
+8. Set the provider secret only on Supabase: `supabase secrets set OPENAI_API_KEY=your_key`.
 
 ## Security
 - RLS is enabled on the app's user data tables. Review policies and test with separate user accounts before production.
 - Admin roles must be assigned through trusted server-side tooling only.
 - Never expose service-role or AI provider secrets in Vite variables or Git.
-- The current messaging screen still uses local demo conversations. Database-backed inbox, message persistence, realtime presence, file uploads, and full friend flows are the next implementation stage.
+- The inbox, direct conversation lookup, message persistence and Realtime message inserts are implemented when Supabase is configured. Online presence, read receipts, group conversation creation, friend requests, file uploads and moderation still need implementation and security testing.
 - Do not advertise end-to-end encryption until a reviewed E2E protocol is actually implemented.
 
 ## Commands
